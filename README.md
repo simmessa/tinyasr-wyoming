@@ -53,6 +53,17 @@ script's header). `--help` lists all options.
   works; its languages are what `info` reports and what recognition accepts.
 - **Audio**: any rate (1–768 kHz, resampled to 16 kHz), 8/16/24/32-bit little-endian samples, mono or stereo.
 
+Or run it as a container: the `Dockerfile` bakes in the en/es/it/pt model plus VAD, language detection and
+punctuation, so the image is ready to run:
+
+```bash
+podman build -t tinyasr-wyoming-it .
+podman run --rm -p 10300:10300 tinyasr-wyoming-it
+```
+
+Settings are environment variables: `LISTEN` (default `0.0.0.0:10300`), `THREADS` (4), `DEFAULT_LANG` (unset:
+tinylid picks the language per utterance) and `MODEL` / `VAD` / `LID` / `PARA` to point at other models.
+
 ### Models
 
 **Full Benchmark**: https://dkaraush.github.io/tinyasr/benchmark.html
