@@ -27,6 +27,32 @@ cargo build --release --features c-api
 # include headers are at include/tinyasr.h and include/tinylid.h (language identification)
 ```
 
+### Wyoming ASR server
+
+A speech-to-text server speaking the [Wyoming protocol](https://github.com/rhasspy/wyoming) (the one Home
+Assistant voice satellites use), built on the library with no dependencies of its own:
+
+```bash
+cargo build --release --bin wyoming
+./target/release/wyoming \
+    --model models/en-es-it-pt.tzf.gz \
+    --vad models/silero_vad.onnx.gz \
+    --lid models/tinylid.bin.gz \
+    --listen 0.0.0.0:10300
+```
+
+Or with `./start.sh` / `./stop.sh` (background, pidfile, log; every setting through the environment — see the
+script's header). `--help` lists all options.
+
+- **Streaming**: with a known language, partial text goes out as `transcript-start` / `transcript-chunk` events
+  while the speaker talks; the final `transcript` and `transcript-stop` close the utterance.
+- **Language**: the one `transcribe` asks for; else `--lang`; else tinylid (`--lid`) picks it from the first
+  seconds of speech; with none of these the utterance is refused with an `error` event.
+- **Biasing**: `transcript_names` / `transcript_terms` of `transcribe` bias the decoding toward those words.
+- **Models**: given as they ship (`.gz` is inflated in memory at start). Any model from [HuggingFace](https://huggingface.co/TelegramMessenger/TinyASR)
+  works; its languages are what `info` reports and what recognition accepts.
+- **Audio**: any rate (1–768 kHz, resampled to 16 kHz), 8/16/24/32-bit little-endian samples, mono or stereo.
+
 ### Models
 
 **Full Benchmark**: https://dkaraush.github.io/tinyasr/benchmark.html

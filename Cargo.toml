@@ -13,6 +13,12 @@ readme = "README.md"
 [lib]
 crate-type = ["rlib", "staticlib"]
 
+# The Wyoming speech-to-text server (needs std; skipped for no_std builds).
+[[bin]]
+name = "wyoming"
+path = "src/bin/wyoming/main.rs"
+required-features = ["std"]
+
 [features]
 default = ["std"]
 std = []
